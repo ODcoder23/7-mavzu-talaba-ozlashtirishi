@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-mavzu · Talaba o'zlashtirishini bashorat qilish</title>
+<meta name="description" content="Machine Learning loyihasi: talabaning o'qishni tashlash xavfini erta bashorat qilish (klassifikatsiya) va dekanat uchun web-dashboard.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<style>
+:root {
+  --ink: #191919; --ink-2: #4a4f57; --ink-3: #6b717b;
+  --line: #e3e6eb; --bg: #ffffff; --bg-2: #f4f6f9; --bg-3: #eaf2fc;
+  --blue: #257de0; --blue-d: #1757ac; --blue-l: #b6d5f8;
+  --orange: #f47230; --green: #00b894;
+  --good: #0aac23; --warn: #fbb315; --bad: #dc3c3d;
+  --radius: 14px;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.5; font-size: 17px; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: .88em; background: var(--bg-2); padding: .1em .35em; border-radius: 5px; }
+
+/* ---------- slaydlar ---------- */
+.slide { min-height: 100vh; scroll-snap-align: start; display: flex; align-items: center;
+         padding: 64px 0 56px; border-bottom: 1px solid var(--line); position: relative; }
+.slide:nth-of-type(even) { background: var(--bg-2); }
+.wrap { width: min(1200px, 92vw); margin: 0 auto; }
+.kicker { font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+h1, h2, h3 { line-height: 1.15; margin: 0; }
+h2 { font-size: clamp(28px, 3.4vw, 42px); margin-bottom: 22px; }
+h3 { font-size: 19px; margin-bottom: 8px; }
+p { margin: 0 0 12px; }
+.lead { font-size: 20px; color: var(--ink-2); max-width: 62ch; }
+.muted { color: var(--ink-3); font-size: 15px; }
+.grid { display: grid; gap: 22px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g-img { grid-template-columns: 1.45fr 1fr; align-items: center; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.slide:nth-of-type(even) .card { background: #fff; }
+.card.accent { border-top: 4px solid var(--blue); }
+ul.clean { margin: 0; padding-left: 20px; }
+ul.clean li { margin: 4px 0; }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--bg-3); color: var(--blue-d); margin: 2px 4px 2px 0; }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; display: block; }
+figcaption { font-size: 14px; color: var(--ink-3); margin-top: 8px; }
+.img-limit img { max-height: 58vh; object-fit: contain; }
+.fit { text-align: center; }
+.fit img { width: auto; max-width: 100%; max-height: var(--h, 50vh); margin: 0 auto; }
+.fit figcaption { text-align: left; }
+
+/* ---------- muqova ---------- */
+.cover { background: linear-gradient(135deg, #f4f8fe 0%, #ffffff 55%, #fef6f1 100%) !important; }
+.cover-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 44px; align-items: center; }
+.cover-shot img { box-shadow: 0 18px 50px rgba(23, 87, 172, .18); transform: perspective(1400px) rotateY(-6deg); }
+.cover h1 { font-size: clamp(36px, 4.6vw, 62px); letter-spacing: -.02em; margin: 6px 0 18px; }
+.cover .meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 30px; }
+.meta .card { padding: 14px 18px; min-width: 190px; }
+.meta .card b { display: block; font-size: 13px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.meta .card span { font-size: 19px; font-weight: 600; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 16px;
+       border: 1px solid var(--blue); color: var(--blue); background: #fff; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn:hover { text-decoration: none; filter: brightness(.96); }
+.hint { margin-top: 30px; font-size: 14px; color: var(--ink-3); }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid #cfd4db; border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: #fff; }
+
+/* ---------- raqamlar ---------- */
+.stat { padding: 18px 20px; }
+.stat .num { font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
+.stat .lbl { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+
+/* ---------- sinflar chizig'i ---------- */
+.stack { display: flex; height: 46px; border-radius: 8px; overflow: hidden; gap: 2px; background: #fff; margin: 10px 0 8px; }
+.stack div { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* ---------- jarayon ---------- */
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: step; }
+.step { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 14px; }
+.step::before { counter-increment: step; content: counter(step); position: absolute; top: -12px; left: 14px; width: 26px; height: 26px; border-radius: 50%;
+                background: var(--blue); color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.step b { display: block; margin: 6px 0 4px; font-size: 16px; }
+.step span { font-size: 14px; color: var(--ink-2); display: block; line-height: 1.4; }
+.step.prod { border-color: var(--blue); background: var(--bg-3); }
+
+/* ---------- jadvallar ---------- */
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; background: #fff; border-radius: 10px; overflow: hidden; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { background: var(--bg-2); font-weight: 600; color: var(--ink-2); font-size: 14px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.best td { background: #eef5fd; font-weight: 600; }
+.tbl { border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+
+/* ---------- xavf darajalari ---------- */
+.risk { border-left: 6px solid; }
+.risk.lo { border-left-color: var(--good); } .risk.mid { border-left-color: var(--warn); } .risk.hi { border-left-color: var(--bad); }
+.risk h3 { display: flex; align-items: center; gap: 8px; }
+.risk .big { font-size: 34px; font-weight: 700; }
+.bar { height: 10px; background: var(--bg-2); border-radius: 5px; overflow: hidden; margin: 4px 0 10px; }
+.bar > div { height: 100%; background: var(--ink-3); border-radius: 5px; }
+
+/* ---------- dashboard galereyasi ---------- */
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.gallery figure img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+
+/* ---------- texnologiyalar ---------- */
+.tech .card h3 { font-size: 16px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.tech .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 14.5px; padding: 5px 11px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); }
+.chip b { font-weight: 600; }
+pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: #0f1b2d; color: #e6edf6; padding: 16px 18px; border-radius: 12px; overflow-x: auto; margin: 0; }
+pre .c { color: #8aa4c4; }
+
+/* ---------- navigatsiya ---------- */
+#progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--blue); width: 0; z-index: 30; transition: width .2s; }
+#dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; z-index: 30; }
+#dots a { width: 10px; height: 10px; border-radius: 50%; background: #c9d1dc; display: block; position: relative; }
+#dots a.on { background: var(--blue); transform: scale(1.3); }
+#dots a span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; background: var(--ink); color: #fff;
+               padding: 3px 9px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+#dots a:hover span { opacity: 1; }
+#counter { position: fixed; right: 18px; bottom: 14px; font-size: 13px; color: var(--ink-3); background: rgba(255,255,255,.9); padding: 4px 10px;
+           border-radius: 8px; border: 1px solid var(--line); z-index: 30; font-variant-numeric: tabular-nums; }
+#lightbox { position: fixed; inset: 0; background: rgba(15, 20, 30, .88); display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; padding: 3vw; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; background: #fff; }
+
+@media (max-width: 980px) {
+  .fit img { max-height: none; width: 100%; }
+  .g2, .g3, .g4, .g-img, .gallery, .cover-grid { grid-template-columns: 1fr; }
+  .cover-shot img { transform: none; }
+  .flow { grid-template-columns: repeat(2, 1fr); }
+  #dots { display: none; }
+  html { scroll-snap-type: none; }
+  .slide { min-height: auto; padding: 56px 0; }
+}
+@media print {
+  #dots, #counter, #progress { display: none; }
+  .slide { min-height: auto; page-break-after: always; border: 0; }
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav id="dots" aria-label="Slaydlar"></nav>
+<div id="counter"></div>
+<div id="lightbox" role="dialog" aria-label="Rasm kattalashtirilgan"><img alt=""></div>
+
+<!-- 1. Muqova -->
+<section id="s1" class="slide cover" data-title="Muqova">
+  <div class="wrap cover-grid">
+    <div>
+    <div class="kicker">7-mavzu · Machine Learning loyihasi</div>
+    <h1>Talaba o'zlashtirishini<br>bashorat qilish</h1>
+    <p class="lead">Talabaning o'qishni tashlash xavfini <b>erta</b> aniqlaydigan, sababini tushuntiradigan va
+      nima qilish kerakligini tavsiya qiladigan model hamda dekanat uchun web-dashboard.</p>
+    <div class="meta">
+      <div class="card"><b>Kim uchun</b><span>Dekanat, kurator</span></div>
+      <div class="card"><b>ML vazifasi</b><span>Klassifikatsiya (3 sinf)</span></div>
+      <div class="card"><b>Mahsulot shakli</b><span>Web-dashboard</span></div>
+      <div class="card"><b>Natija (test)</b><span>Tashlashni aniqlash AUC 0.93</span></div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi">GitHub repozitoriy</a>
+      <a class="btn" href="reports/7_mavzu_tahlil_hisoboti.html">📊 To'liq tahlil hisoboti</a>
+      <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi/blob/main/notebooks/7_mavzu_talaba_ozlashtirishi.ipynb">📓 Jupyter notebook</a>
+      <a class="btn" href="#dashboard">🖥️ Dashboard</a>
+    </div>
+    <p class="hint">Taqdimot rejimi: <kbd>→</kbd> / <kbd>←</kbd> yoki <kbd>Space</kbd> — keyingi/oldingi slayd, <kbd>F</kbd> — to'liq ekran.
+      Rasmni bosib kattalashtirish mumkin.</p>
+    </div>
+    <figure class="cover-shot"><img src="assets/img/dash_1_umumiy.png" alt="Dashboard: umumiy ko'rinish">
+      <figcaption>Web-dashboard: umumiy ko'rinish</figcaption></figure>
+  </div>
+</section>
+
+<!-- 2. Muammo -->
+<section id="s2" class="slide" data-title="Muammo va maqsad">
+  <div class="wrap">
+    <div class="kicker">01 · Muammo</div>
+    <h2>Dekanat xavfni juda kech biladi</h2>
+    <div class="grid g2">
+      <div>
+        <p class="lead">Talaba odatda birdaniga emas, asta-sekin o'qishdan chiqib ketadi: fanlardan yiqiladi, kontrakt to'lovi kechikadi,
+          baholari pasayadi. Bu signallar ma'lumotda bor, lekin hech kim ularni <b>bitta joyda</b> ko'rmaydi.</p>
+        <div class="card accent" style="margin-top:18px">
+          <h3>Asosiy savol</h3>
+          <p style="font-size:19px;margin:0">«Kursdagi qaysi talabalar o'qishni tashlash xavfida, <b>nima uchun</b> va
+            ularga <b>qanday yordam</b> berish kerak?»</p>
+        </div>
+      </div>
+      <div class="grid" style="gap:14px">
+        <div class="card"><h3>🎯 ML vazifasi</h3>
+          <p style="margin:0">3 sinfli klassifikatsiya: <span class="tag">Bitirgan</span><span class="tag">O'qishni davom ettirmoqda</span><span class="tag">Tashlab ketgan</span><br>
+          Xavf = model bergan <b>P(Tashlab ketgan)</b> ehtimoli.</p></div>
+        <div class="card"><h3>📏 Baholash mezonlari</h3>
+          <ul class="clean">
+            <li><b>Macro-F1</b>: sinflar muvozanatsiz bo'lgani uchun accuracy o'rniga</li>
+            <li><b>ROC-AUC</b>: xavfli talabalarni ajrata olish qobiliyati</li>
+            <li><b>Log-loss, Brier</b>: «xavf 70%» degan son qanchalik ishonchli</li>
+          </ul></div>
+        <div class="card"><h3>🧭 Mahsulot</h3>
+          <p style="margin:0">Xavf ro'yxati → talaba kartasi (sabab + tavsiya) → kurator uchun simulyator.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Ma'lumotlar -->
+<section id="s3" class="slide" data-title="Ma'lumotlar">
+  <div class="wrap">
+    <div class="kicker">02 · Ma'lumotlar</div>
+    <h2>Ochiq manbalar va o'qituvchi repozitoriylari</h2>
+    <div class="grid g3">
+      <div class="card accent"><h3>UCI: Dropout &amp; Academic Success</h3>
+        <p><b>4 424</b> talaba · 37 ustun · 17 yo'nalish. Qabul ma'lumotlari, kontrakt va stipendiya, 1-2-semestr natijalari.</p>
+        <p class="muted">Asosiy model shu ma'lumotda o'qitilgan. Litsenziya: CC BY 4.0.</p></div>
+      <div class="card accent"><h3>student_habits_performance.csv</h3>
+        <p><b>1 000</b> talaba: o'qish soati, uyqu, ijtimoiy tarmoq, davomat, ruhiy holat → imtihon bali.</p>
+        <p class="muted">Manba: o'qituvchining <a href="https://github.com/sarvarbek-zafar/TIU_data_analysis">TIU_data_analysis</a> reposi → kurator moduli.</p></div>
+      <div class="card accent"><h3>baholar.csv</h3>
+        <p>Baholar jurnali namunasi: talaba, guruh, fan, ball (100 ballik).</p>
+        <p class="muted">Manba: o'qituvchining <a href="https://github.com/sarvarbek-zafar/Data-Analysis-with-python-study-guide-">Data-Analysis-with-python-study-guide</a> reposi → dekanat jurnali formatiga namuna.</p></div>
+    </div>
+    <div class="card" style="margin-top:22px">
+      <h3>Maqsad o'zgaruvchi: sinflar muvozanatsiz</h3>
+      <div class="stack" role="img" aria-label="Bitirgan 2209 (50%), Tashlab ketgan 1421 (32%), O'qishni davom ettirmoqda 794 (18%)">
+        <div style="width:49.9%;background:#257de0" title="Bitirgan: 2 209 talaba (50%)">Bitirgan · 2 209 (50%)</div>
+        <div style="width:32.1%;background:#f47230" title="Tashlab ketgan: 1 421 talaba (32%)">Tashlab ketgan · 1 421 (32%)</div>
+        <div style="width:18%;background:#00b894" title="O'qishni davom ettirmoqda: 794 talaba (18%)">Davom · 794 (18%)</div>
+      </div>
+      <p class="muted" style="margin:0">Shuning uchun asosiy mezon accuracy emas, <b>macro-F1</b>. Ma'lumot 80/20 bo'lindi: 3 539 o'qitish, 885 test (model ko'rmagan).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Jarayon -->
+<section id="s4" class="slide" data-title="Ish jarayoni">
+  <div class="wrap">
+    <div class="kicker">03 · Qanday yasaldi</div>
+    <h2>Loyiha jarayoni: ma'lumotdan mahsulotgacha</h2>
+    <div class="flow">
+      <div class="step"><b>Ma'lumot yig'ish</b><span>UCI + o'qituvchi repolari; o'zbekcha ustun nomlari</span></div>
+      <div class="step"><b>Tozalash</b><span>Kodlarni nomlarga o'girish, baholarni 100 ballikka, tekshiruvlar</span></div>
+      <div class="step"><b>EDA</b><span>Guruhlar kesimida tashlash ulushi, taqsimotlar</span></div>
+      <div class="step"><b>Statistik testlar</b><span>χ², Kruskal–Uollis, effekt o'lchami, Holm tuzatmasi</span></div>
+      <div class="step"><b>Feature engineering</b><span>O'zlashtirish ulushi, yiqilgan fanlar, baho dinamikasi</span></div>
+      <div class="step"><b>Leakage va etika</b><span>3 vaqt bosqichi; jins va makroiqtisodiyot chiqarildi</span></div>
+      <div class="step"><b>Sozlash</b><span>GridSearchCV / RandomizedSearchCV, 5-fold CV</span></div>
+      <div class="step"><b>Solishtirish</b><span>7 model × 3 bosqich, kalibrovka, qaror qoidasi</span></div>
+      <div class="step"><b>Baholash</b><span>Test, izohlash, adolatlilik, xatolar tahlili</span></div>
+      <div class="step prod"><b>Web-dashboard</b><span>Streamlit: ro'yxat, karta, CSV, simulyator</span></div>
+    </div>
+    <p class="muted" style="margin-top:20px">Har bir qadam <code>notebooks/7_mavzu_talaba_ozlashtirishi.ipynb</code> da kod va natijalari bilan, qayta ishlatiladigan qismi esa
+      <code>src/</code> modullarida.</p>
+  </div>
+</section>
+
+<!-- 5. EDA -->
+<section id="s5" class="slide" data-title="EDA">
+  <div class="wrap">
+    <div class="kicker">04 · Tadqiqot tahlili (EDA)</div>
+    <h2>Kim ko'proq o'qishni tashlaydi?</h2>
+    <figure class="fit" style="--h:46vh"><img src="assets/img/eda_guruhlar.png" alt="Guruhlar kesimida tashlab ketish ulushi" loading="lazy">
+      <figcaption>Tashlab ketish ulushi guruhlar kesimida (punktir chiziq: o'rtacha 32%).</figcaption></figure>
+    <div class="grid g4" style="margin-top:16px;gap:14px">
+        <div class="card"><h3>💳 Kontrakt qarzdorlari</h3><p style="margin:0"><b>87%</b> tashlagan (to'laganlarda 25%).</p></div>
+        <div class="card"><h3>🎓 Stipendiya</h3><p style="margin:0">Stipendiyasizlarda <b>39%</b>, stipendiyatlarda 12%.</p></div>
+        <div class="card"><h3>👤 Yosh</h3><p style="margin:0">26–35 yoshda <b>58%</b>, 20 yoshgacha atigi 21%.</p></div>
+        <div class="card"><h3>📚 Semestr natijalari</h3><p style="margin:0">Tashlaganlarning yarmi 1-semestrda fanlarning ko'pi bilan <b>40%</b> ini o'zlashtirgan.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Statistika va FE -->
+<section id="s6" class="slide" data-title="Statistik testlar">
+  <div class="wrap">
+    <div class="kicker">05 · Statistik testlar va yangi belgilar</div>
+    <h2>Farqlar tasodifiy emas: eng kuchli signal o'zlashtirish ulushida</h2>
+    <div class="grid g-img">
+      <figure class="fit" style="--h:52vh"><img src="assets/img/fe_effekt.png" alt="Yangi belgilarning effekt o'lchami" loading="lazy">
+        <figcaption>Effekt o'lchami ε² (Kruskal–Uollis). To'q: yangi yaratilgan belgilar, och: xom belgilar.</figcaption></figure>
+      <div>
+        <div class="card" style="margin-bottom:14px"><h3>Testlar</h3>
+          <ul class="clean">
+            <li>Kategorial belgilar: <b>χ²</b> + Cramér V (kontrakt V = 0.43, stipendiya 0.30)</li>
+            <li>Sonli belgilar: <b>Kruskal–Uollis</b> + ε² (normal taqsimot yo'q)</li>
+            <li>Ko'p test bir vaqtda o'tkazilgani uchun → <b>Holm tuzatmasi</b></li>
+          </ul></div>
+        <div class="card"><h3>Feature engineering</h3>
+          <ul class="clean">
+            <li><b>O'zlashtirish ulushi</b> = o'zlashtirilgan / yozilgan fanlar (ε² 0.55, eng kuchli)</li>
+            <li>Yiqilgan imtihonlar soni, baho o'zgarishi (2-sem − 1-sem)</li>
+            <li>Ota-ona ta'limi 29–34 ta koddan 4 darajaga, qabul turi 5 guruhga</li>
+          </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Bosqichlar -->
+<section id="s7" class="slide" data-title="Erta ogohlantirish bosqichlari">
+  <div class="wrap">
+    <div class="kicker">06 · Ma'lumot sizib chiqishi (leakage) va etika</div>
+    <h2>3 ta bosqich: model faqat o'sha paytda ma'lum bo'lgan ma'lumotni ko'radi</h2>
+    <div class="grid g3">
+      <div class="card accent"><h3>① Qabul paytida</h3><p class="stat" style="padding:0"><span class="num">16</span> belgi</p>
+        <p class="muted">Yosh, kirish bali, yo'nalish, qabul turi, kontrakt, stipendiya, ota-ona ta'limi.</p>
+        <p style="margin:0">Tashlashni aniqlash AUC <b>0.82</b></p></div>
+      <div class="card accent"><h3>② 1-semestrdan keyin</h3><p class="stat" style="padding:0"><span class="num">24</span> belgi</p>
+        <p class="muted">+ 1-semestr: fanlar, o'zlashtirish ulushi, o'rtacha baho, yiqilgan imtihonlar.</p>
+        <p style="margin:0">Tashlashni aniqlash AUC <b>0.90</b></p></div>
+      <div class="card accent"><h3>③ 2-semestrdan keyin</h3><p class="stat" style="padding:0"><span class="num">34</span> belgi</p>
+        <p class="muted">+ 2-semestr natijalari va baholar dinamikasi.</p>
+        <p style="margin:0">Tashlashni aniqlash AUC <b>0.93</b></p></div>
+    </div>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card"><h3>⚖️ Etika</h3><p style="margin:0"><b>Jins</b> modeldan olib tashlandi: qo'shilganda sifat o'zgarmadi
+        (macro-F1 0.713 → 0.712). Makroiqtisodiy belgilar (ishsizlik, inflyatsiya) ham chiqarildi: ular talabaga bog'liq emas.</p></div>
+      <div class="card"><h3>💡 Amaliy xulosa</h3><p style="margin:0">Aniqlik 1-semestr natijalari qo'shilganda keskin oshadi. Xavf ro'yxatini
+        <b>1-semestr yakunida</b> tuzib, aralashishni darhol boshlash kerak.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Sozlash -->
+<section id="s8" class="slide" data-title="Giperparametrlarni sozlash">
+  <div class="wrap">
+    <div class="kicker">07 · Giperparametrlarni sozlash</div>
+    <h2>Har bir model har bir bosqich uchun alohida sozlandi</h2>
+    <figure class="fit" style="--h:36vh"><img src="assets/img/sozlash.png" alt="Giperparametr qidiruvi natijalari" loading="lazy">
+      <figcaption>Chapda: LogReg uchun C ↔ log-loss. O'rtada: KNN uchun k. O'ngda: Gradient Boosting'ning 25 tasodifiy konfiguratsiyasi (± std).</figcaption></figure>
+    <div class="tbl" style="margin-top:18px">
+      <table>
+        <tr><th>Model</th><th>Qidiruv</th><th>Parametrlar fazosi</th><th>Mezon</th></tr>
+        <tr><td>KNN</td><td>GridSearchCV (14)</td><td><code>n_neighbors</code>, <code>weights</code></td><td>macro-F1</td></tr>
+        <tr><td>Qaror daraxti</td><td>GridSearchCV (35)</td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>macro-F1</td></tr>
+        <tr><td>Random Forest, Gradient Boosting</td><td>RandomizedSearchCV (25)</td><td>daraxtlar soni/chuqurligi, <code>learning_rate</code>, <code>l2_regularization</code>…</td><td>macro-F1</td></tr>
+        <tr class="best"><td>Logistik regressiya ✔</td><td>GridSearchCV (8)</td><td><code>C</code> ∈ {0.01 … 10}</td><td>log-loss</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Solishtiruv -->
+<section id="s9" class="slide" data-title="Modellar solishtiruvi">
+  <div class="wrap">
+    <div class="kicker">08 · Modellar solishtiruvi (5-fold CV)</div>
+    <h2>Murakkab modellar yutmadi: logistik regressiya tanlandi</h2>
+    <div class="grid g-img" style="align-items:start">
+      <div class="tbl">
+        <table>
+          <tr><th>Model (sozlangan)</th><th class="n">Qabul F1</th><th class="n">1-sem F1</th><th class="n">2-sem F1</th><th class="n">2-sem log-loss ↓</th></tr>
+          <tr class="best"><td>LogReg (kalibrlangan) ✔</td><td class="n">0.543</td><td class="n">0.672</td><td class="n">0.712</td><td class="n">0.558</td></tr>
+          <tr><td>LogReg (balanced)</td><td class="n">0.547</td><td class="n">0.678</td><td class="n">0.714</td><td class="n">0.606</td></tr>
+          <tr><td>Gradient Boosting (HGB)</td><td class="n">0.558</td><td class="n">0.677</td><td class="n">0.709</td><td class="n">0.593</td></tr>
+          <tr><td>Random Forest</td><td class="n">0.555</td><td class="n">0.678</td><td class="n">0.706</td><td class="n">0.607</td></tr>
+          <tr><td>Qaror daraxti</td><td class="n">0.527</td><td class="n">0.644</td><td class="n">0.678</td><td class="n">0.762</td></tr>
+          <tr><td>KNN</td><td class="n">0.510</td><td class="n">0.621</td><td class="n">0.665</td><td class="n">0.985</td></tr>
+          <tr><td>Dummy (eng ko'p sinf)</td><td class="n">0.222</td><td class="n">0.222</td><td class="n">0.222</td><td class="n">6.918</td></tr>
+        </table>
+      </div>
+      <div class="grid" style="gap:12px">
+        <div class="card"><h3>Nega logistik regressiya?</h3>
+          <ul class="clean">
+            <li>Macro-F1 bo'yicha eng yaxshilar bilan <b>teng</b>: farq CV shovqini (±0.01–0.02) ichida</li>
+            <li>Log-loss bo'yicha uchala bosqichda <b>eng yaxshi</b>: ehtimollari eng ishonchli</li>
+            <li>Koeffitsiyentlari orqali dekanatga <b>tushuntirish oson</b></li>
+            <li>Tez, barqaror, C ga sezgir emas</li>
+          </ul></div>
+        <p class="muted">Soft-voting ansambl (LR + RF + HGB) ham yutuq bermadi: 0.713 ± 0.012.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Kalibrovka -->
+<section id="s10" class="slide" data-title="Kalibrovka">
+  <div class="wrap">
+    <div class="kicker">09 · Kalibrovka va qaror qoidasi</div>
+    <h2>«Xavf 70%» degani haqiqatan ~70% bo'lishi kerak</h2>
+    <div class="grid g2" style="align-items:center">
+      <figure><img src="assets/img/kalibrovka.png" alt="Kalibrovka egri chizig'i" loading="lazy" style="max-height:56vh;object-fit:contain">
+        <figcaption>Og'irliksiz model (ko'k) ideal chiziqqa yaqinroq.</figcaption></figure>
+      <div>
+        <div class="card" style="margin-bottom:14px"><h3>Muammo</h3>
+          <p style="margin:0"><code>class_weight='balanced'</code> kichik sinflarni yaxshi topadi, lekin ehtimollarni
+          <b>oshirib</b> ko'rsatadi. Dekanatga esa ishonchli son kerak.</p></div>
+        <div class="card"><h3>Yechim: ikkalasini ajratish</h3>
+          <ol style="margin:0;padding-left:20px">
+            <li>Model og'irliksiz o'qitiladi → kalibrlangan ehtimollar <i>p<sub>k</sub></i></li>
+            <li>Sinf tanlash qoidasi: <b>argmax <i>p<sub>k</sub></i> / <i>π<sub>k</sub></i></b> (<i>π<sub>k</sub></i>: sinf ulushi)</li>
+          </ol>
+          <p style="margin:10px 0 0">Natija: macro-F1 deyarli bir xil (0.714 → 0.712), log-loss esa <b>0.606 → 0.558</b> ga yaxshilandi.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Test natijalari -->
+<section id="s11" class="slide" data-title="Test natijalari">
+  <div class="wrap">
+    <div class="kicker">10 · Test natijalari (model ko'rmagan 885 talaba, 2-semestr)</div>
+    <h2>Natijalar</h2>
+    <div class="grid g4" style="margin-bottom:20px">
+      <div class="card stat"><div class="num">0.927</div><div class="lbl">Tashlashni aniqlash ROC-AUC</div></div>
+      <div class="card stat"><div class="num">0.707</div><div class="lbl">Macro-F1 (3 sinf)</div></div>
+      <div class="card stat"><div class="num">0.886</div><div class="lbl">ROC-AUC (3 sinf, OvR)</div></div>
+      <div class="card stat"><div class="num">0.558</div><div class="lbl">Log-loss (kichik = yaxshi)</div></div>
+    </div>
+    <figure class="fit" style="--h:44vh"><img src="assets/img/test_natijalar.png" alt="Chalkashlik matritsasi, ROC va Precision-Recall egri chiziqlari" loading="lazy">
+      <figcaption>Tashlab ketganlarning 73% i to'g'ri topildi; ROC va PR egri chiziqlari 3 bosqich bo'yicha.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 12. Xavf darajalari -->
+<section id="s12" class="slide" data-title="Xavf darajalari">
+  <div class="wrap">
+    <div class="kicker">11 · Modeldan qarorga</div>
+    <h2>3 ta xavf darajasi: har biriga o'z aralashuvi</h2>
+    <div class="grid g3">
+      <div class="card risk lo"><h3>🟢 Past <span class="muted">(&lt; 25%)</span></h3>
+        <div class="big">514 <span class="muted">talaba · 58%</span></div>
+        <div class="muted">Haqiqatan tashlagan: 6%</div><div class="bar"><div style="width:6%"></div></div>
+        <p style="margin:0">Odatiy kuzatuv.</p></div>
+      <div class="card risk mid"><h3>🟡 O'rta <span class="muted">(25–50%)</span></h3>
+        <div class="big">135 <span class="muted">talaba · 15%</span></div>
+        <div class="muted">Haqiqatan tashlagan: 33%</div><div class="bar"><div style="width:33%"></div></div>
+        <p style="margin:0">Arzon aralashuv: eslatma, kurator kuzatuvi.</p></div>
+      <div class="card risk hi"><h3>🔴 Yuqori <span class="muted">(≥ 50%)</span></h3>
+        <div class="big">236 <span class="muted">talaba · 27%</span></div>
+        <div class="muted">Haqiqatan tashlagan: 89%</div><div class="bar"><div style="width:89%"></div></div>
+        <p style="margin:0">Shaxsiy suhbat va reja.</p></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <p style="margin:0;font-size:19px">🔴 Yuqori guruh kursning atigi <b>27%</b> i, lekin u barcha tashlab ketganlarning <b>74%</b> ini qamrab oladi.
+        Chegaralarni dashboard'da resursga qarab o'zgartirish mumkin.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Izohlash -->
+<section id="s13" class="slide" data-title="Izohlash">
+  <div class="wrap">
+    <div class="kicker">12 · Izohlanuvchanlik</div>
+    <h2>Model nimaga qarab qaror qiladi?</h2>
+    <figure class="fit" style="--h:44vh"><img src="assets/img/izohlash.png" alt="Logistik regressiya koeffitsiyentlari va permutatsion muhimlik" loading="lazy">
+      <figcaption>Chapda: koeffitsiyentlar (qizil: xavfni oshiradi, ko'k: kamaytiradi). O'ngda: permutatsion muhimlik.</figcaption></figure>
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card"><b>Global:</b> eng muhim omillar: 2- va 1-semestr o'zlashtirish ulushi, kontrakt to'lovi, yo'nalish.</div>
+      <div class="card"><b>Lokal (talaba kartasi):</b> har bir omil guruhi talabaning xavfiga qancha qo'shayotgani.</div>
+      <div class="card"><b>«Agar…» tahlili:</b> akademik va moliyaviy ko'rsatkichlar odatiy bo'lsa, xavf qanchaga tushishi.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Adolatlilik -->
+<section id="s14" class="slide" data-title="Adolatlilik">
+  <div class="wrap">
+    <div class="kicker">13 · Adolatlilik (fairness)</div>
+    <h2>Model guruhlar orasida qanday ishlaydi?</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="tbl">
+        <table>
+          <tr><th>Guruh</th><th class="n">Soni</th><th class="n">Haqiqiy tashlash</th><th class="n">Recall</th><th class="n">FPR</th><th class="n">AUC</th></tr>
+          <tr><td>Ayol</td><td class="n">547</td><td class="n">26%</td><td class="n">0.87</td><td class="n">0.15</td><td class="n">0.92</td></tr>
+          <tr><td>Erkak</td><td class="n">338</td><td class="n">43%</td><td class="n">0.91</td><td class="n">0.29</td><td class="n">0.92</td></tr>
+          <tr><td>Yosh ≤ 20</td><td class="n">515</td><td class="n">20%</td><td class="n">0.80</td><td class="n">0.18</td><td class="n">0.88</td></tr>
+          <tr><td>Yosh 21–25</td><td class="n">157</td><td class="n">34%</td><td class="n">0.94</td><td class="n">0.22</td><td class="n">0.93</td></tr>
+          <tr><td>Yosh 26+</td><td class="n">213</td><td class="n">60%</td><td class="n">0.94</td><td class="n">0.24</td><td class="n">0.95</td></tr>
+          <tr><td>Kunduzgi</td><td class="n">787</td><td class="n">31%</td><td class="n">0.89</td><td class="n">0.19</td><td class="n">0.92</td></tr>
+          <tr><td>Kechki</td><td class="n">98</td><td class="n">44%</td><td class="n">0.91</td><td class="n">0.24</td><td class="n">0.95</td></tr>
+        </table>
+      </div>
+      <div class="grid" style="gap:12px">
+        <div class="card"><h3>Kuzatuv</h3><p style="margin:0">AUC barcha guruhlarda yaqin (0.88–0.95), ehtimollar guruhlar ichida ham kalibrlangan.
+          Erkaklarda FPR yuqoriroq, chunki ularda tashlash ulushi haqiqatan yuqori (43% vs 26%). Model jinsni ishlatmaydi.</p></div>
+        <div class="card"><h3>Tavsiya</h3><p style="margin:0">Model <b>yordamchi vosita</b>: yakuniy qarorni kurator suhbatdan keyin qabul qiladi.
+          Xavf belgisi jazo uchun emas, faqat yordam berish uchun ishlatiladi.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Kurator moduli -->
+<section id="s15" class="slide" data-title="Kurator moduli">
+  <div class="wrap">
+    <div class="kicker">14 · Kurator moduli (odatlar)</div>
+    <h2>Qaysi odatni o'zgartirish ko'proq foyda beradi?</h2>
+    <figure class="fit" style="--h:38vh"><img src="assets/img/kurator_odatlar.png" alt="Baho toifalari taqsimoti va odatlarning imtihon bali bilan korrelyatsiyasi" loading="lazy">
+      <figcaption>Baho toifalari (86/71/55 chegaralari) va odatlarning imtihon bali bilan korrelyatsiyasi.</figcaption></figure>
+    <div class="grid g4" style="margin-top:18px">
+      <div class="card stat"><div class="num">0.77</div><div class="lbl">Macro-F1 (4 baho toifasi)</div></div>
+      <div class="card stat"><div class="num">95%</div><div class="lbl">«Qoniqarsiz» talabalar topildi (recall)</div></div>
+      <div class="card stat"><div class="num">±4.3</div><div class="lbl">Ball xatosi (MAE, R² = 0.88)</div></div>
+      <div class="card stat"><div class="num" style="font-size:26px;line-height:1.3">What-if</div><div class="lbl">Odat o'zgarsa ball qanchaga o'zgaradi</div></div>
+    </div>
+    <p class="muted" style="margin-top:14px">⚠️ Bu to'plam o'quv maqsadida tayyorlangan (sintetik), shuning uchun natija suhbat uchun yo'l-yo'riq, qat'iy hukm emas.</p>
+  </div>
+</section>
+
+<!-- 16. Dashboard -->
+<section class="slide" id="dashboard" data-title="Web-dashboard">
+  <div class="wrap">
+    <div class="kicker">15 · Mahsulot: web-dashboard (Streamlit)</div>
+    <h2>Dekanat va kurator uchun 6 ta bo'lim</h2>
+    <div class="gallery">
+      <figure><img src="assets/img/dash_1_umumiy.png" alt="Umumiy ko'rinish" loading="lazy"><figcaption><b>Umumiy ko'rinish:</b> xavf taqsimoti, yo'nalishlar, asosiy omillar</figcaption></figure>
+      <figure><img src="assets/img/dash_2_royxat.png" alt="Xavf ro'yxati" loading="lazy"><figcaption><b>Xavf ro'yxati:</b> filtrlar, Excel/CSV yuklab olish</figcaption></figure>
+      <figure><img src="assets/img/dash_3_karta.png" alt="Talaba kartasi" loading="lazy"><figcaption><b>Talaba kartasi:</b> xavf, sabablar, tavsiyalar</figcaption></figure>
+      <figure><img src="assets/img/dash_4_csv.png" alt="Ommaviy bashorat" loading="lazy"><figcaption><b>Ommaviy bashorat:</b> o'z OTM CSV faylini yuklash va tekshirish</figcaption></figure>
+      <figure><img src="assets/img/dash_5_kurator.png" alt="Kurator simulyatori" loading="lazy"><figcaption><b>Kurator simulyatori:</b> odatlar → kutilgan baho</figcaption></figure>
+      <figure><img src="assets/img/dash_6_sifat.png" alt="Model sifati" loading="lazy"><figcaption><b>Model sifati:</b> bosqichlar, solishtiruv, kalibrovka, adolatlilik</figcaption></figure>
+    </div>
+    <p class="muted" style="margin-top:16px">Ishga tushirish: <code>streamlit run app/dashboard.py</code>. To'g'ridan-to'g'ri bo'lim: <code>?bolim=1…6</code>.</p>
+  </div>
+</section>
+
+<!-- 17. Texnologiyalar -->
+<section id="s17" class="slide tech" data-title="Texnologiyalar">
+  <div class="wrap">
+    <div class="kicker">16 · Nimalar qo'llanildi</div>
+    <h2>Texnologiyalar va usullar</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Til va muhit</h3><div class="chips">
+        <span class="chip"><b>Python</b> 3.15</span><span class="chip"><b>Jupyter</b> notebook</span><span class="chip">nbconvert</span>
+        <span class="chip">venv</span><span class="chip"><b>Git</b> + GitHub</span><span class="chip">GitHub Pages</span></div></div>
+      <div class="card"><h3>Ma'lumot va statistika</h3><div class="chips">
+        <span class="chip"><b>pandas</b> 3.1</span><span class="chip"><b>NumPy</b> 2.5</span><span class="chip"><b>SciPy</b> 1.18</span>
+        <span class="chip">χ² / Cramér V</span><span class="chip">Kruskal–Uollis / ε²</span><span class="chip">Holm tuzatmasi</span></div></div>
+      <div class="card"><h3>Machine Learning</h3><div class="chips">
+        <span class="chip"><b>scikit-learn</b> 1.10</span><span class="chip">Pipeline + ColumnTransformer</span><span class="chip">LogisticRegression</span>
+        <span class="chip">RandomForest</span><span class="chip">HistGradientBoosting</span><span class="chip">KNN</span><span class="chip">DecisionTree</span>
+        <span class="chip">GridSearchCV</span><span class="chip">RandomizedSearchCV</span><span class="chip">StratifiedKFold</span>
+        <span class="chip">permutation_importance</span><span class="chip">joblib</span></div></div>
+      <div class="card"><h3>Vizualizatsiya</h3><div class="chips">
+        <span class="chip"><b>Matplotlib</b> 3.11</span><span class="chip"><b>Seaborn</b> 0.13</span><span class="chip"><b>Plotly</b> 7.2</span></div></div>
+      <div class="card"><h3>Mahsulot</h3><div class="chips">
+        <span class="chip"><b>Streamlit</b> 1.68</span><span class="chip">openpyxl (Excel eksport)</span><span class="chip">HTML/CSS (shu sayt)</span></div></div>
+      <div class="card"><h3>Usullar</h3><div class="chips">
+        <span class="chip">Multinomial klassifikatsiya</span><span class="chip">Kalibrovka</span><span class="chip">p/π qaror qoidasi</span>
+        <span class="chip">Leakage nazorati</span><span class="chip">Fairness tahlili</span><span class="chip">Counterfactual</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18. Tuzilma -->
+<section id="s18" class="slide" data-title="Loyiha tuzilmasi">
+  <div class="wrap">
+    <div class="kicker">17 · Loyiha tuzilmasi va ishga tushirish</div>
+    <h2>Kodni qanday ishga tushirish mumkin</h2>
+    <div class="grid g2">
+      <pre>7_mavzu/
+├── index.html            <span class="c"># shu taqdimot sayti</span>
+├── app/dashboard.py      <span class="c"># Streamlit web-dashboard</span>
+├── src/
+│   ├── config.py         <span class="c"># sozlamalar, o'zbekcha nomlar</span>
+│   ├── features.py       <span class="c"># yuklash, tozalash, belgilar</span>
+│   ├── model.py          <span class="c"># konveyer, izohlash, tavsiyalar</span>
+│   └── train.py          <span class="c"># sozlash, o'qitish, baholash</span>
+├── notebooks/            <span class="c"># to'liq tahlil (natijalari bilan)</span>
+├── reports/              <span class="c"># HTML hisobot, metrics.json</span>
+├── models/               <span class="c"># o'qitilgan modellar (.joblib)</span>
+└── data/                 <span class="c"># xom ma'lumot, demo kurs, CSV andoza</span></pre>
+      <pre><span class="c"># 1. Muhit</span>
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+<span class="c"># 2. Modellarni o'qitish (~30 s)</span>
+python -m src.train
+<span class="c"># ixtiyoriy: sozlashni qayta bajarish (~5 daq)</span>
+python -m src.train --tune
+
+<span class="c"># 3. Dashboard</span>
+streamlit run app/dashboard.py
+
+<span class="c"># 4. Notebook</span>
+jupyter notebook notebooks/</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 19. Cheklovlar -->
+<section id="s19" class="slide" data-title="Cheklovlar">
+  <div class="wrap">
+    <div class="kicker">18 · Cheklovlar va keyingi qadamlar</div>
+    <h2>Halol baho: nimalar hali qilinishi kerak</h2>
+    <div class="grid g2">
+      <div class="card"><h3>⚠️ Cheklovlar</h3>
+        <ul class="clean">
+          <li>Asosiy model <b>Portugaliya</b> OTMi ma'lumotida o'qitilgan: o'zbek OTMida qayta o'qitish shart</li>
+          <li>Kurator modulidagi ma'lumot <b>sintetik</b></li>
+          <li>Davomat, LMS faolligi kabi kuchli signallar UCI to'plamida yo'q</li>
+          <li>Baho chegaralari (86/71/55) OTMga qarab farq qilishi mumkin: <code>config.py</code> da sozlanadi</li>
+        </ul></div>
+      <div class="card"><h3>🚀 Keyingi qadamlar</h3>
+        <ul class="clean">
+          <li>OTMning HEMIS/jurnal ma'lumotini CSV andoza orqali ulash va qayta o'qitish</li>
+          <li>Davomat va oraliq nazorat ballarini qo'shish: xavfni semestr <b>ichida</b> aniqlash</li>
+          <li>Aralashuv natijalarini yozib borish → qaysi yordam ishlaganini o'lchash</li>
+          <li>Dashboard'ni OTM serveriga yoki Streamlit Cloud'ga joylash</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 20. Xulosa -->
+<section id="s20" class="slide cover" data-title="Xulosa">
+  <div class="wrap">
+    <div class="kicker">Xulosa</div>
+    <h2 style="font-size:clamp(32px,4.4vw,54px)">Rahmat!</h2>
+    <div class="grid g3" style="margin:10px 0 28px">
+      <div class="card"><h3>Ma'lumot → signal</h3><p style="margin:0">4 424 talaba, statistik testlar bilan tasdiqlangan omillar: o'zlashtirish ulushi, kontrakt, yosh.</p></div>
+      <div class="card"><h3>Signal → model</h3><p style="margin:0">Sozlangan 7 model ichidan kalibrlangan logistik regressiya: AUC 0.93, ishonchli ehtimollar.</p></div>
+      <div class="card"><h3>Model → qaror</h3><p style="margin:0">3 xavf darajasi, sabab va tavsiyalar bilan dashboard: 27% talaba orqali tashlovchilarning 74% i.</p></div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi">GitHub repozitoriy</a>
+      <a class="btn" href="reports/7_mavzu_tahlil_hisoboti.html">📊 To'liq tahlil hisoboti</a>
+      <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi/blob/main/notebooks/7_mavzu_talaba_ozlashtirishi.ipynb">📓 Jupyter notebook</a>
+    </div>
+    <p class="muted" style="margin-top:26px">Manbalar: <a href="https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success">UCI: Predict Students' Dropout and Academic Success</a> ·
+      <a href="https://github.com/sarvarbek-zafar">github.com/sarvarbek-zafar</a> · <a href="https://lex.uz/docs/-3916793">lex.uz: baholash nizomi</a></p>
+  </div>
+</section>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('section.slide')];
+  const dots = document.getElementById('dots'), counter = document.getElementById('counter'), bar = document.getElementById('progress');
+  slides.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.setAttribute('aria-label', s.dataset.title);
+    a.innerHTML = '<span>' + (i + 1) + '. ' + s.dataset.title + '</span>';
+    dots.appendChild(a);
+  });
+  let cur = 0;
+  const show = i => {
+    cur = i;
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+  };
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) show(slides.indexOf(e.target)); });
+  }, { threshold: 0.55 });
+  slides.forEach(s => io.observe(s));
+  show(0);
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+  const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: 'smooth' });
+  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (lb.classList.contains('open')) { if (e.key === 'Escape') lb.classList.remove('open'); return; }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    }
+  });
+  document.querySelectorAll('figure img').forEach(img => img.addEventListener('click', () => {
+    lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open');
+  }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+})();
+</script>
+</body>
+</html>
