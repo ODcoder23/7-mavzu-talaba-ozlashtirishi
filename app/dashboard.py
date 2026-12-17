@@ -461,8 +461,9 @@ elif page == PAGES[4]:
         a.metric("Taxminiy ball", f"{p['taxminiy_ball']:.0f} / 100")
         # "Qoniqarsiz (2)" -> qiymat "2", toifa nomi esa izohda (ustun tor bo'lsa ham qisqarmaydi)
         _nom, _, _raqam = str(p["kutilgan_baho"]).rpartition(" (")
-        b.metric("Kutilgan baho", _raqam.rstrip(")") or p["kutilgan_baho"], delta=_nom or None, delta_color="off",
-                 delta_arrow="off")
+        b.metric("Kutilgan baho", _raqam.rstrip(")") or p["kutilgan_baho"])
+        if _nom:
+            b.caption(_nom)
         c.metric("Qoniqarsiz olish xavfi", pct(p["xavf_ehtimoli"]))
         pr = pd.DataFrame({"Baho": C.GRADE_ORDER, "Ehtimol": [p[f"p_{g}"] for g in C.GRADE_ORDER]})
         fig = px.bar(pr, x="Baho", y="Ehtimol", color="Baho", color_discrete_map=GRADE_COLORS, text="Ehtimol",
