@@ -65,6 +65,21 @@ To'liq tahlil: [`notebooks/7_mavzu_talaba_ozlashtirishi.ipynb`](notebooks/7_mavz
 
 ---
 
+## Bir bosishda ishga tushirish (start.bat)
+
+**Windows:** [`start.bat`](https://odcoder23.github.io/7-mavzu-talaba-ozlashtirishi/start.bat) ni yuklab oling va ustiga
+ikki marta bosing. Skript o'zi:
+
+1. fayl yonida loyiha bo'lmasa — uni GitHub'dan yuklab oladi (Git shart emas);
+2. Python 3.10+ bo'lmasa — Python 3.12 ni o'rnatadi (winget yoki python.org orqali);
+3. loyiha ichidagi `.venv` virtual muhitiga kutubxonalarni o'rnatadi (faqat birinchi marta, 3–5 daqiqa);
+4. dashboardni ishga tushiradi va brauzerda ochadi: http://localhost:8501
+
+Windows "More info → Run anyway" deb ogohlantirishi mumkin — bu internetdan yuklangan har qanday skript uchun odatiy.
+Keyingi safar shu faylni bosish kifoya (bir necha soniya). Qora oynani yopsangiz, dashboard to'xtaydi.
+
+**macOS / Linux:** `bash start.sh` (Python 3.10+ kerak; macOS'da Homebrew bo'lsa, o'zi o'rnatadi).
+
 ## Ishga tushirish (istalgan kompyuterda)
 
 Kerak bo'ladi: **Python 3.10+** (python.org; Windows'da o'rnatishda *"Add Python to PATH"* belgisini qo'ying) va **Git**.
@@ -108,6 +123,7 @@ Yon paneldan **bashorat bosqichi** (qabul / 1-semestr / 2-semestr) va **xavf che
 
 ```
 7_mavzu/
+├── start.bat / start.sh          # bir bosishda ishga tushirish (Windows / macOS, Linux)
 ├── index.html                    # taqdimot sayti (GitHub Pages)
 ├── assets/img/                   # sayt uchun grafiklar va dashboard skrinshotlari
 ├── app/dashboard.py              # Streamlit web-dashboard

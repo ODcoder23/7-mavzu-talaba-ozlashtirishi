@@ -69,6 +69,13 @@ figcaption { font-size: 14px; color: var(--ink-3); margin-top: 8px; }
        border: 1px solid var(--blue); color: var(--blue); background: #fff; }
 .btn.primary { background: var(--blue); color: #fff; }
 .btn:hover { text-decoration: none; filter: brightness(.96); }
+.btn.big { font-size: 20px; padding: 16px 22px; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; }
+.btn.big small { font-size: 14px; font-weight: 500; opacity: .9; }
+ol.steps { margin: 18px 0 0; padding-left: 22px; }
+ol.steps li { margin: 8px 0; }
+.chain div { border-left: 3px solid var(--blue); background: var(--bg-2); border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 9px 0; }
+.chain b { display: block; font-size: 16px; }
+.chain span { font-size: 15px; color: var(--ink-2); }
 .hint { margin-top: 30px; font-size: 14px; color: var(--ink-3); }
 kbd { font-family: var(--mono); font-size: 12px; border: 1px solid #cfd4db; border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: #fff; }
 
@@ -170,10 +177,10 @@ pre .c { color: #8aa4c4; }
       <div class="card"><b>Natija (test)</b><span>Tashlashni aniqlash AUC 0.93</span></div>
     </div>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi">GitHub repozitoriy</a>
+      <a class="btn primary" href="#yuklash">⬇️ Yuklab olib ishga tushirish</a>
+      <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi">GitHub repozitoriy</a>
       <a class="btn" href="reports/7_mavzu_tahlil_hisoboti.html">📊 To'liq tahlil hisoboti</a>
       <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi/blob/main/notebooks/7_mavzu_talaba_ozlashtirishi.ipynb">📓 Jupyter notebook</a>
-      <a class="btn" href="#dashboard">🖥️ Dashboard</a>
     </div>
     <p class="hint">Taqdimot rejimi: <kbd>→</kbd> / <kbd>←</kbd> yoki <kbd>Space</kbd> — keyingi/oldingi slayd, <kbd>F</kbd> — to'liq ekran.
       Rasmni bosib kattalashtirish mumkin.</p>
@@ -521,7 +528,7 @@ pre .c { color: #8aa4c4; }
       <figure><img src="assets/img/dash_5_kurator.png" alt="Kurator simulyatori" loading="lazy"><figcaption><b>Kurator simulyatori:</b> odatlar → kutilgan baho</figcaption></figure>
       <figure><img src="assets/img/dash_6_sifat.png" alt="Model sifati" loading="lazy"><figcaption><b>Model sifati:</b> bosqichlar, solishtiruv, kalibrovka, adolatlilik</figcaption></figure>
     </div>
-    <p class="muted" style="margin-top:16px">Ishga tushirish: <code>streamlit run app/dashboard.py</code>. To'g'ridan-to'g'ri bo'lim: <code>?bolim=1…6</code>.</p>
+    <p class="muted" style="margin-top:16px">O'z kompyuteringizda ochish: <a href="#yuklash"><b>start.bat</b> — bir bosishda</a> yoki <code>streamlit run app/dashboard.py</code>. To'g'ridan-to'g'ri bo'lim: <code>?bolim=1…6</code>.</p>
   </div>
 </section>
 
@@ -557,9 +564,10 @@ pre .c { color: #8aa4c4; }
 <section id="s18" class="slide" data-title="Loyiha tuzilmasi">
   <div class="wrap">
     <div class="kicker">17 · Loyiha tuzilmasi va ishga tushirish</div>
-    <h2>Kodni qanday ishga tushirish mumkin</h2>
+    <h2>Qo'lda ishga tushirish (dasturchilar uchun)</h2>
     <div class="grid g2">
       <pre>7_mavzu/
+├── start.bat / start.sh  <span class="c"># bir bosishda ishga tushirish</span>
 ├── index.html            <span class="c"># shu taqdimot sayti</span>
 ├── app/dashboard.py      <span class="c"># Streamlit web-dashboard</span>
 ├── src/
@@ -571,7 +579,11 @@ pre .c { color: #8aa4c4; }
 ├── reports/              <span class="c"># HTML hisobot, metrics.json</span>
 ├── models/               <span class="c"># o'qitilgan modellar (.joblib)</span>
 └── data/                 <span class="c"># xom ma'lumot, demo kurs, CSV andoza</span></pre>
-      <pre><span class="c"># 1. Muhit</span>
+      <pre style="white-space:pre-wrap;word-break:break-all"><span class="c"># 0. Yuklab olish</span>
+git clone https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi.git
+cd 7-mavzu-talaba-ozlashtirishi
+
+<span class="c"># 1. Muhit</span>
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -584,8 +596,44 @@ python -m src.train --tune
 <span class="c"># 3. Dashboard</span>
 streamlit run app/dashboard.py
 
-<span class="c"># 4. Notebook</span>
-jupyter notebook notebooks/</pre>
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 19. Yuklab olish -->
+<section id="yuklash" class="slide" data-title="Yuklab olish">
+  <div class="wrap">
+    <div class="kicker">18 · Yuklab olish va ishga tushirish</div>
+    <h2>Yuklab oling → ikki marta bosing → dashboard ochiladi</h2>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="card">
+          <a class="btn primary big" href="start.bat" download="start.bat">⬇️ start.bat yuklab olish<small>Windows 10 / 11 · bir bosishda ishga tushirish</small></a>
+          <div class="btns" style="margin-top:12px">
+            <a class="btn" href="start.sh" download="start.sh">⬇️ start.sh · macOS / Linux</a>
+            <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi/archive/refs/heads/main.zip">📦 Butun loyiha (ZIP)</a>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><b>start.bat</b> ni yuklab oling (istalgan papkaga, masalan «Yuklamalar»). Brauzer so'rasa: «Saqlash / Keep».</li>
+          <li>Ustiga <b>ikki marta bosing</b>. Windows ogohlantirsa: «More info» → «Run anyway»
+            <span class="muted">(rus tilida: «Подробнее» → «Выполнить в любом случае»)</span>.</li>
+          <li>Kuting: <b>birinchi marta 3–7 daqiqa</b>, internet kerak. Dashboard brauzerda o'zi ochiladi.</li>
+          <li>Keyingi safar shu faylni bosish kifoya: <b>bir necha soniyada</b> ochiladi. Qora oynani yopsangiz, dashboard to'xtaydi.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Skript o'zi nima qiladi?</h3>
+        <div class="chain">
+          <div><b>① Loyiha</b><span>Fayl yonida bo'lmasa, GitHub'dan yuklab oladi (Git shart emas)</span></div>
+          <div><b>② Python</b><span>Python 3.10+ bo'lmasa, Python 3.12 ni o'rnatadi (winget yoki python.org orqali)</span></div>
+          <div><b>③ Kutubxonalar</b><span>Loyiha ichidagi alohida virtual muhitga o'rnatadi, boshqa dasturlarga tegmaydi</span></div>
+          <div><b>④ Dashboard</b><span>Ishga tushiradi va brauzerda ochadi: <code>http://localhost:8501</code></span></div>
+        </div>
+        <p class="muted" style="margin:12px 0 0">macOS / Linux: Terminal'da <code>bash start.sh</code>. Loyiha ZIP qilib yuklangan bo'lsa,
+          papka ichidagi <code>start.bat</code> ni bosing. Taqdimot saytining o'zi uchun hech narsa o'rnatish shart emas.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -593,7 +641,7 @@ jupyter notebook notebooks/</pre>
 <!-- 19. Cheklovlar -->
 <section id="s19" class="slide" data-title="Cheklovlar">
   <div class="wrap">
-    <div class="kicker">18 · Cheklovlar va keyingi qadamlar</div>
+    <div class="kicker">19 · Cheklovlar va keyingi qadamlar</div>
     <h2>Halol baho: nimalar hali qilinishi kerak</h2>
     <div class="grid g2">
       <div class="card"><h3>⚠️ Cheklovlar</h3>
@@ -625,7 +673,8 @@ jupyter notebook notebooks/</pre>
       <div class="card"><h3>Model → qaror</h3><p style="margin:0">3 xavf darajasi, sabab va tavsiyalar bilan dashboard: 27% talaba orqali tashlovchilarning 74% i.</p></div>
     </div>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi">GitHub repozitoriy</a>
+      <a class="btn primary" href="start.bat" download="start.bat">⬇️ start.bat (Windows)</a>
+      <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi">GitHub repozitoriy</a>
       <a class="btn" href="reports/7_mavzu_tahlil_hisoboti.html">📊 To'liq tahlil hisoboti</a>
       <a class="btn" href="https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi/blob/main/notebooks/7_mavzu_talaba_ozlashtirishi.ipynb">📓 Jupyter notebook</a>
     </div>
