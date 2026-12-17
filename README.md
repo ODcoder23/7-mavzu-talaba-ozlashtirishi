@@ -65,22 +65,31 @@ To'liq tahlil: [`notebooks/7_mavzu_talaba_ozlashtirishi.ipynb`](notebooks/7_mavz
 
 ---
 
-## Ishga tushirish
+## Ishga tushirish (istalgan kompyuterda)
+
+Kerak bo'ladi: **Python 3.10+** (python.org; Windows'da o'rnatishda *"Add Python to PATH"* belgisini qo'ying) va **Git**.
+Python 3.12 va 3.15 da toza o'rnatish bilan sinovdan o'tgan.
 
 ```bash
-python -m venv .venv
-# Windows:  .venv\Scripts\activate      Linux/macOS:  source .venv/bin/activate
-pip install -r requirements.txt
+git clone https://github.com/ODcoder23/7-mavzu-talaba-ozlashtirishi.git
+cd 7-mavzu-talaba-ozlashtirishi
 
-python -m src.train                  # modellarni o'qitish (~30 s) → models/, reports/metrics.json
-python -m src.train --tune           # (ixtiyoriy) giperparametr qidiruvini ham qayta bajarish (~5 daqiqa)
-streamlit run app/dashboard.py       # dashboard: http://localhost:8501
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# Linux/macOS:  source .venv/bin/activate
+pip install -r requirements.txt          # ~3 daqiqa (bir marta)
+
+streamlit run app/dashboard.py           # dashboard brauzerda ochiladi: http://localhost:8501
 ```
 
-`models/` papkasidagi tayyor modellar scikit-learn 1.10 bilan saqlangan. Boshqa versiya o'rnatilgan bo'lsa,
-`python -m src.train` ni bir marta ishga tushiring — modellar qayta yaratiladi.
-
-Notebookni qayta bajarish: `jupyter nbconvert --to notebook --execute --inplace notebooks/7_mavzu_talaba_ozlashtirishi.ipynb`
+* Tayyor modellar repoda bor, shuning uchun dashboard darhol ishlaydi. Boshqa scikit-learn versiyasi o'rnatilgan
+  bo'lsa, dashboard modellarni o'zi qayta o'qitadi (birinchi ochilishda ~1 daqiqa).
+* Windows PowerShell `activate` ga ruxsat bermasa, faollashtirmasdan ishlating:
+  `.venv\Scripts\python -m streamlit run app/dashboard.py`
+* Modellarni qayta o'qitish: `python -m src.train` (~30 s); giperparametr qidiruvi bilan: `python -m src.train --tune` (~5 daqiqa).
+* Notebook: `jupyter notebook notebooks/` yoki VS Code'da oching. Qayta bajarish:
+  `jupyter nbconvert --to notebook --execute --inplace notebooks/7_mavzu_talaba_ozlashtirishi.ipynb` (~6 daqiqa).
+* Dashboardni to'xtatish: terminalda `Ctrl + C`.
 
 ## Dashboard bo'limlari
 
